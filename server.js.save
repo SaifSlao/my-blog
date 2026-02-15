@@ -1,0 +1,26 @@
+
+
+
+const express = require('express');
+const mongoose = require('mongoose');
+const app = express();
+
+// إعدادات لقراءة البيانات القادمة من الواجهة
+app.use(express.json());
+app.use(express.static('public')); // هذا المجلد سيحتوي على ملفات HTML
+// الاتصال بقاعدة البيانات (تأكد من تشغيل mongodb في تيرمكس)
+mongoose.connect('mongodb://127.0.0.1:27017/myblog')
+    .then(() => console.log("متصل بقاعدة البيانات!"))
+    .catch(err => console.error("خطأ في الاتصال:", err));
+
+// تعريف مسار بسيط للتجربة
+app.get('/', (req, res) => {
+    res.send("السيرفر يعمل بنجاح!");
+});
+
+// تحديد المنفذ (Port)
+const PORT = 3000;
+app.listen(PORT, () => {
+    console.log(`السيرفر شغال على الرابط: http://localhost:${PORT}`);
+});
+

@@ -1,0 +1,42 @@
+const express = require('express');
+const Datastore = require('nedb-promises');
+const app = express();
+
+// إنشاء قاعدة بيانات بسيطة في ملف اسمه database.db
+const db = Datastore.create({ filename: 'database.db', autoload: true });
+
+app.use(express.json());
+app.use(express.static('public'));
+
+// مسار جلب المقالات للزوار
+app.get('/api/posts', async (req, res) => {
+    try {
+        const posts = await db.find({}).sort({ date: -1 });
+        res.json(posts);
+    } catch (err) {
+        res.status(500).send(err);
+    }
+});
+
+// مسار إضافة مقال جديد من لوحة التحكم
+app.post('/api/posts', async (req, res) => {
+    try {
+        const newPost = { 
+            title: req.body.title, 
+            content: req.body.content, 
+            date: Date.now() 
+        };
+        await db.insert(newPost);
+        res.json({ message: "تم الحفظ بنجاح!" });
+    } catch (err) {
+        res.status(500).send(err);
+    }
+});
+
+// تشغيل السيرفر
+const PORT = 3000;
+app.listen(PORT, () => {
+    console.log(`🚀 الموقع شغال الآن على: http://localhost:${PORT}`);
+});
+
+
